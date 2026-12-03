@@ -32,7 +32,11 @@ from homeassistant.helpers.schema_config_entry_flow import (
     SchemaFlowStep,
 )
 from homeassistant.helpers.template import Template
-from homeassistant.helpers.typing import UNDEFINED, UndefinedType
+
+try:
+    from homeassistant.helpers.typing import Undefined
+except ImportError:  # Home Assistant before 2026.12 has only the deprecated alias.
+    from homeassistant.helpers.typing import UNDEFINED as Undefined
 
 from .capture_time import parse_time
 from .const import (
@@ -60,8 +64,7 @@ type Validator = Callable[
     [SchemaCommonFlowHandler, dict[str, Any]], Coroutine[Any, Any, dict[str, Any]]
 ]
 type Suggestions = (
-    Callable[[SchemaCommonFlowHandler], Coroutine[Any, Any, dict[str, Any]]]
-    | UndefinedType
+    Callable[[SchemaCommonFlowHandler], Coroutine[Any, Any, dict[str, Any]]] | Undefined
 )
 
 SOURCE_SELECTOR = selector.EntitySelector(
@@ -320,7 +323,7 @@ CONFIG_FLOW = {
 
 OPTIONS_FLOW = {
     "init": SchemaFlowFormStep(_source_schema, next_step="timestamp"),
-    **_capture_time_steps(UNDEFINED),
+    **_capture_time_steps(Undefined),
 }
 
 
